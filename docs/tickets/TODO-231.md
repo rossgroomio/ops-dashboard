@@ -34,9 +34,14 @@ Fences:
 - Frontend only: no Java changes.
 - No new dependencies (no npm packages, no Maven dependencies).
 
+- **AC-4** When nothing is stored, the dashboard opens in the dark theme, whatever
+  the OS colour-scheme setting. (Decided during planning: the wall screen is the
+  main user and the night-time case is the reason for the ticket.)
+
 ## Open questions
 
-- Default theme when nothing is stored: light, dark, or follow the OS setting?
+- ~~Default theme when nothing is stored: light, dark, or follow the OS setting?~~
+  Resolved: dark, ignoring the OS setting. See AC-4.
 
 ## Definition of done
 
