@@ -1,6 +1,7 @@
 package com.marlowefinch.ops;
 
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,6 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class DeliveryController {
 
     static final int DEFAULT_LIMIT = 20;
+    static final int MAX_LIMIT = 500;
+    static final String LIMIT_RANGE = "limit must be an integer between 1 and " + MAX_LIMIT;
 
     private final DashboardRepository repository;
     private final Clock clock;
@@ -29,7 +32,30 @@ public class DeliveryController {
     @GetMapping("/api/deliveries/late")
     public List<LateDelivery> late(@RequestParam(required = false) String from,
                                    @RequestParam(required = false) String to,
-                                   @RequestParam(required = false, defaultValue = "" + DEFAULT_LIMIT) int limit) {
-        return repository.lateDeliveries(DateRange.resolve(from, to, clock), limit);
+                                   @RequestParam(required = false) String limit) {
+        // limit is bound as a String so a malformed value is reported alongside date errors.
+        List<String> errors = new ArrayList<>();
+        DateRange range = DateRange.resolve(from, to, clock, errors);
+        int rows = parseLimit(limit, errors);
+        if (!errors.isEmpty()) {
+            throw new InvalidQueryParametersException(errors);
+        }
+        return repository.lateDeliveries(range, rows);
+    }
+
+    private static int parseLimit(String limit, List<String> errors) {
+        if (limit == null || limit.isBlank()) {
+            return DEFAULT_LIMIT;
+        }
+        try {
+            int value = Integer.parseInt(limit);
+            if (value >= 1 && value <= MAX_LIMIT) {
+                return value;
+            }
+        } catch (NumberFormatException e) {
+            // fall through
+        }
+        errors.add(LIMIT_RANGE);
+        return DEFAULT_LIMIT;
     }
 }
