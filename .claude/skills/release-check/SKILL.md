@@ -24,6 +24,10 @@ instead of stopping it, if they ask.
 
 - You are at the repository root (`pom.xml` and `package.json` both present).
 - `node_modules/` exists. If not, run `npm install` first and say so in Notes.
+- `./mvnw` can download Maven. In cloud sessions the proxy sometimes rejects
+  the wrapper's download (429 Too Many Requests). If it fails, use `mvn` from
+  the PATH in place of `./mvnw` in every step below and say so in Notes. Do not
+  edit the wrapper.
 - The working tree holds the change to ship. Do not stash, reset or discard
   anything.
 
@@ -33,7 +37,8 @@ instead of stopping it, if they ask.
    starts with `Tests run:` (the one after all the per-class lines). Stack
    traces logged during the run are expected noise; only the summary counts.
 2. **Jest suite.** Run `npm test`. Capture the line that starts with `Tests:`.
-3. **Baseline.** Compare both totals with the baseline below.
+3. **Baseline.** Compare both totals with the `Baseline:` line under
+   Constraints. Each must equal it exactly.
 4. **Element ids.** List every `id="..."` in
    `src/main/resources/static/index.html` and every entry in `REGISTERED_IDS`
    in `src/test/javascript/setup/loadApp.js`. Any id in the page but not in the
@@ -56,23 +61,31 @@ instead of stopping it, if they ask.
 ## Constraints
 
 - Baseline: **Java 25**, **Jest 57** (the counts after TODO-231).
+- That line is the only copy of the baseline. The output format and the
+  verifier subagent (`.claude/agents/verifier.md`) read it from here, so never
+  write the numbers anywhere else.
 - A count BELOW the baseline is a **FAIL**, even if every test that ran
   passed. Fewer tests means something was deleted or skipped; look at
   `git diff --stat` and `git status` for the likely cause and name it.
-- A count above the baseline is fine when the change adds tests. Raise the
-  baseline in this file as part of the same change, and say so in Notes.
+- A count ABOVE the baseline is also a **FAIL** until the baseline is raised.
+  Put `raise baseline to Java <n>, Jest <t>` in Notes. Whoever made the change
+  (normally the main session; never this skill, never the verifier subagent)
+  raises the `Baseline:` line in the same change, names the change in its
+  brackets, and runs this check again. This keeps the floor rising with the
+  tests, so a later change cannot quietly delete them.
 - Any failure or error in either suite is a FAIL.
 - Never edit, skip or delete a test, or change the baseline downwards, to make
   the check pass.
 - Do not use the real date; "today" for this app is 2026-09-21.
-- Do not open the PR from this skill; it only reports.
+- This skill only reports: it never edits files, this one included, and never
+  opens a PR.
 
 ## Output format
 
 ```
 Release check
-  Java:  <n> run, <f> failures, <e> errors   (baseline 25)  PASS|FAIL
-  Jest:  <n> passed, <t> total               (baseline 57)  PASS|FAIL
+  Java:  <n> run, <f> failures, <e> errors   (baseline <b>)  PASS|FAIL
+  Jest:  <n> passed, <t> total               (baseline <b>)  PASS|FAIL
   Ids:   <n> in page, <m> unregistered                      PASS|FAIL
   App:   /api/health UP, today 2026-09-21, page served      PASS|FAIL
   Verdict: READY, baseline held | NOT READY
