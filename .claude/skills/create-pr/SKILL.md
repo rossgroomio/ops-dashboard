@@ -75,8 +75,8 @@ Bad: "## Summary\nThis PR adds validation to query parameters."
   `_italics_` on their own line. In this repo that is usually behaviour only
   PostgreSQL shows (cloud sessions have no Docker, so they test on H2) or
   anything you could only check headless rather than by eye.
-- **Stats when relevant**, plainly, at the end: test counts per suite
-  (`./mvnw test`, `npm test`), before and after.
+- **Stats at the end**, plainly: the Java and Jest counts from the release
+  check, before and after when the change adds tests.
 
 ### Length
 
@@ -105,6 +105,19 @@ every sentence that only repeats the title or the diff.
   that and add nothing else.
 
 ## Workflow
+
+### 0. Release check
+
+Run `/release-check` (`.claude/skills/release-check/SKILL.md`) before
+pushing. It is the repo's definition of done, so a PR is only opened on top
+of a passing one.
+
+- Verdict NOT READY: stop. Do not push or open or update the PR. Show the
+  user the release-check report and leave the decision to them.
+- Verdict READY: carry its Java and Jest counts into the stats line at the
+  end of the body (see Content).
+- Rewriting only the title or description of an open PR, with no new
+  commits since the last check, does not need a fresh run.
 
 ### 1. Branch and push
 
@@ -173,6 +186,8 @@ appear. When the base PR merges, rebase onto `main` before review continues.
 
 ## Validation
 
+- `/release-check` ran on the commits being pushed and said READY; on NOT
+  READY nothing was pushed and the report went to the user.
 - The branch is pushed and the PR targets `main` (or a stacked base), ready
   unless a draft was asked for. An existing PR was updated, not duplicated.
 - The title matches the regex, is 72 characters or fewer, carries no ticket
