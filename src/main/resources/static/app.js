@@ -102,9 +102,83 @@
     return Math.round((parseIso(iso) - parseIso(today)) / 86400000);
   }
 
+  // ---------- Theme ----------
+  //
+  // The theme is the data-theme attribute on <html>; every colour lives in style.css as a
+  // CSS variable. Dark is the default whatever the OS setting (TODO-231, AC-4). index.html
+  // also starts with data-theme="dark" so the default shows before this script runs.
+
+  var THEMES = ['dark', 'light'];
+  var DEFAULT_THEME = 'dark';
+  var THEME_KEY = 'ops-dashboard.theme';
+
+  /** 'dark' -> 'light', anything else -> 'dark'. */
+  function nextTheme(theme) {
+    return theme === 'dark' ? 'light' : 'dark';
+  }
+
+  /** A stored value if it is a known theme, otherwise the default. */
+  function validTheme(value) {
+    return THEMES.indexOf(value) === -1 ? DEFAULT_THEME : value;
+  }
+
+  /**
+   * Apply the stored (or default) theme and wire up the toggle button. localStorage can be
+   * missing or throw (private windows, blocked storage); the toggle then still works for
+   * the session, it just is not remembered.
+   */
+  function initTheme(document, button) {
+    var html = document.documentElement;
+
+    function read() {
+      try {
+        return document.defaultView.localStorage.getItem(THEME_KEY);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function save(theme) {
+      try {
+        document.defaultView.localStorage.setItem(THEME_KEY, theme);
+      } catch (e) {
+        // Not remembered; nothing else to do.
+      }
+    }
+
+    function apply(theme) {
+      var next = nextTheme(theme);
+      html.setAttribute('data-theme', theme);
+      if (button) {
+        button.textContent = next === 'light' ? 'Light theme' : 'Dark theme';
+        button.setAttribute('aria-label', 'Switch to ' + next + ' theme');
+      }
+    }
+
+    var current = validTheme(read());
+    apply(current);
+
+    // An older cached index.html has no toggle: keep the stored theme, skip the button,
+    // and let the rest of the dashboard start.
+    if (!button) {
+      return { get: function () { return current; } };
+    }
+
+    button.addEventListener('click', function () {
+      current = nextTheme(current);
+      apply(current);
+      save(current);
+    });
+
+    return {
+      get: function () { return current; }
+    };
+  }
+
   // ---------- App ----------
 
   function initApp(document, fetchImpl) {
+    var theme = initTheme(document, document.getElementById('theme-toggle'));
     var api = createApi(fetchImpl);
 
     var els = {
@@ -359,7 +433,8 @@
       state: state,
       load: load,
       selectPreset: selectPreset,
-      api: api
+      api: api,
+      theme: theme
     };
   }
 
@@ -372,7 +447,8 @@
     formatMoney: formatMoney,
     barWidths: barWidths,
     applyPreset: applyPreset,
-    daysUntil: daysUntil
+    daysUntil: daysUntil,
+    nextTheme: nextTheme
   };
 
   if (typeof module !== 'undefined') {
