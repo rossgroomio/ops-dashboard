@@ -27,16 +27,15 @@ and label colours of the two SVG charts.
   in the dark theme.
 - **AC-3** The choice is persisted in `localStorage` and restored on load, so a
   refresh keeps the theme the user picked.
+- **AC-4** When nothing is stored, the dashboard opens in the dark theme, whatever
+  the OS colour-scheme setting. (Decided during planning: the wall screen is the
+  main user and the night-time case is the reason for the ticket.)
 
 Fences:
 
 - Both test suites stay green (`./mvnw test` and `npm test`).
 - Frontend only: no Java changes.
 - No new dependencies (no npm packages, no Maven dependencies).
-
-- **AC-4** When nothing is stored, the dashboard opens in the dark theme, whatever
-  the OS colour-scheme setting. (Decided during planning: the wall screen is the
-  main user and the night-time case is the reason for the ticket.)
 
 ## Open questions
 

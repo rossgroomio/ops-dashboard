@@ -6,7 +6,6 @@
  * Both theme blocks must define the same variables (theme.test.js checks this).
  */
 
-:root,
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f3f1ec;
@@ -35,6 +34,8 @@
   --due-text: #9a3412;
 }
 
+/* The bare :root is dark too, so a page with no data-theme still follows AC-4. */
+:root,
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #161311;

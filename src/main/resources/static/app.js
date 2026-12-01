@@ -149,12 +149,20 @@
     function apply(theme) {
       var next = nextTheme(theme);
       html.setAttribute('data-theme', theme);
-      button.textContent = next === 'light' ? 'Light theme' : 'Dark theme';
-      button.setAttribute('aria-label', 'Switch to ' + next + ' theme');
+      if (button) {
+        button.textContent = next === 'light' ? 'Light theme' : 'Dark theme';
+        button.setAttribute('aria-label', 'Switch to ' + next + ' theme');
+      }
     }
 
     var current = validTheme(read());
     apply(current);
+
+    // An older cached index.html has no toggle: keep the stored theme, skip the button,
+    // and let the rest of the dashboard start.
+    if (!button) {
+      return { get: function () { return current; } };
+    }
 
     button.addEventListener('click', function () {
       current = nextTheme(current);
