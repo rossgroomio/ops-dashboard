@@ -126,7 +126,7 @@ ops-dashboard/
 ├── src/main/java/com/marlowefinch/ops/
 │   ├── OpsApplication.java        Spring Boot entry point
 │   ├── ClockConfig.java           "Today" pinned to 2026-09-21
-│   ├── DateRange.java             from/to defaults (no validation yet, see TODO-232)
+│   ├── DateRange.java             from/to defaults and validation (TODO-232)
 │   ├── DashboardRepository.java   KPIs, on-time rate, late deliveries, tickets (SQL)
 │   ├── VendorRepository.java      Vendors with days until contract end
 │   ├── KpiController.java         /api/kpis
@@ -161,7 +161,9 @@ All endpoints are `GET`, return JSON and are read-only. `from` and `to` are ISO 
 | `/api/tickets/by-category?from&to` | Tickets opened in the range per category: still open, and total |
 | `/api/vendors` | Every vendor with annual spend, contract end, notice days, owner, days until contract end and whether that is inside the notice window |
 
-There is no validation of `from`, `to` or `limit`: a malformed date is a 500, `from`
-after `to` is an empty result, and `limit` can be anything. That is ticket TODO-232.
+`from` and `to` must be ISO dates (`YYYY-MM-DD`), `from` on or before `to`, spanning
+at most 366 days; `limit` must be 1 to 500 (default 20). A missing or blank value uses
+the default. Invalid input returns `400` with `{ "errors": [...] }` listing every
+problem (TODO-232).
 
 Workshop material is in `workshop/` and `docs/`.

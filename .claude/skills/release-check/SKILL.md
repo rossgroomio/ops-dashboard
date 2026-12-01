@@ -60,7 +60,7 @@ instead of stopping it, if they ask.
 
 ## Constraints
 
-- Baseline: **Java 25**, **Jest 57** (the counts after TODO-231).
+- Baseline: **Java 47**, **Jest 57** (the counts after TODO-232).
 - That line is the only copy of the baseline. The output format and the
   verifier subagent (`.claude/agents/verifier.md`) read it from here, so never
   write the numbers anywhere else.
